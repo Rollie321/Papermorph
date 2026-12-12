@@ -1,0 +1,464 @@
+1
+00:00:00,488 --> 00:00:03,025
+Gusto mo bang matuto ng programming?
+
+2
+00:00:03,025 --> 00:00:05,182
+Kaso beginner ka at wala kang kahit
+
+3
+00:00:05,182 --> 00:00:07,462
+anong background sa computer science?
+
+4
+00:00:07,462 --> 00:00:09,038
+Hayaan mo.
+
+5
+00:00:09,038 --> 00:00:11,126
+Hindi mo kailangan maging expert
+
+6
+00:00:11,126 --> 00:00:12,888
+sa computer para magsimula.
+
+7
+00:00:12,888 --> 00:00:16,044
+Here's a simple roadmap na pwede mong sundan.
+
+8
+00:00:16,594 --> 00:00:18,231
+Step 1.
+
+9
+00:00:18,231 --> 00:00:21,332
+Pumili ka muna ng isang programming language.
+
+10
+00:00:21,332 --> 00:00:22,414
+Kung beginner ka,
+
+11
+00:00:22,414 --> 00:00:24,643
+pwede mong subukan ang Python dahil
+
+12
+00:00:24,643 --> 00:00:26,744
+madaling basahin ang syntax niya.
+
+13
+00:00:26,744 --> 00:00:28,685
+Pero kung C ang ginagamit sa school mo,
+
+14
+00:00:28,685 --> 00:00:29,382
+okay lang din.
+
+15
+00:00:29,382 --> 00:00:30,419
+Ang importante,
+
+16
+00:00:30,419 --> 00:00:32,492
+isa lang muna ang pagtuunan mo
+
+17
+00:00:32,492 --> 00:00:34,634
+ng pansin para hindi ka malito.
+
+18
+00:00:35,196 --> 00:00:36,922
+Step 2.
+
+19
+00:00:36,922 --> 00:00:39,516
+I-install mo ang mga kailangan mong tools
+
+20
+00:00:39,516 --> 00:00:42,109
+para makapagsulat at makapag-run ng code.
+
+21
+00:00:42,109 --> 00:00:44,355
+Maghanap ka sa YouTube ng tutorial
+
+22
+00:00:44,355 --> 00:00:46,535
+kung paano mag-install ng Python,
+
+23
+00:00:46,535 --> 00:00:49,046
+o kung paano mag-set up ng C compiler.
+
+24
+00:00:49,046 --> 00:00:50,959
+Huwag kang magmadali.
+
+25
+00:00:50,959 --> 00:00:54,136
+Sundan mo lang nang maayos ang bawat instruction.
+
+26
+00:00:54,686 --> 00:00:56,386
+Step 3.
+
+27
+00:00:56,386 --> 00:00:59,574
+Gumawa ka ng basic na Hello World program.
+
+28
+00:00:59,574 --> 00:01:01,513
+Simple lang muna ang goal mo:
+
+29
+00:01:01,513 --> 00:01:03,453
+matutunan kung paano magsulat
+
+30
+00:01:03,453 --> 00:01:04,924
+at magpatakbo ng code.
+
+31
+00:01:04,924 --> 00:01:07,648
+Kapag may error, huwag kang matakot.
+
+32
+00:01:07,648 --> 00:01:10,273
+Basahin mo muna ang error message.
+
+33
+00:01:10,273 --> 00:01:12,969
+Pwede mo itong i-Google o itanong
+
+34
+00:01:12,969 --> 00:01:15,174
+sa ChatGPT o ibang AI tool.
+
+35
+00:01:15,174 --> 00:01:18,006
+Normal lang magkamali habang nag-aaral.
+
+36
+00:01:18,556 --> 00:01:20,281
+Step 4.
+
+37
+00:01:20,281 --> 00:01:22,985
+Pumili ka ng isang tutorial sa YouTube,
+
+38
+00:01:22,985 --> 00:01:25,619
+o kaya naman gamitin mo ang W3Schools.
+
+39
+00:01:25,619 --> 00:01:28,306
+Aralin mo muna ang fundamentals.
+
+40
+00:01:28,306 --> 00:01:30,752
+Ito ang mga basic concepts na magiging
+
+41
+00:01:30,752 --> 00:01:32,618
+foundation mo sa programming.
+
+42
+00:01:32,618 --> 00:01:34,060
+Start with variables,
+
+43
+00:01:34,060 --> 00:01:36,806
+kung saan ka nag-i-store ng information.
+
+44
+00:01:36,806 --> 00:01:37,566
+Conditions,
+
+45
+00:01:37,566 --> 00:01:39,778
+para makapagdesisyon ang program
+
+46
+00:01:39,778 --> 00:01:41,644
+depende sa isang situation.
+
+47
+00:01:41,644 --> 00:01:44,743
+Loops, para maulit ang isang instruction.
+
+48
+00:01:44,743 --> 00:01:46,705
+Functions, para makagawa ka
+
+49
+00:01:46,705 --> 00:01:48,668
+ng reusable blocks of code.
+
+50
+00:01:48,668 --> 00:01:50,716
+At arrays, para makapag-store
+
+51
+00:01:50,716 --> 00:01:52,269
+ka ng maraming values.
+
+52
+00:01:52,269 --> 00:01:55,443
+Huwag mong piliting aralin lahat sa isang araw.
+
+53
+00:01:55,443 --> 00:01:56,376
+Take your time,
+
+54
+00:01:56,376 --> 00:01:58,616
+at siguraduhing naiintindihan mo ang
+
+55
+00:01:58,616 --> 00:02:00,980
+bawat concept bago lumipat sa susunod.
+
+56
+00:02:01,530 --> 00:02:03,180
+Step 5.
+
+57
+00:02:03,180 --> 00:02:05,577
+Kapag naiintindihan mo na ang basics,
+
+58
+00:02:05,577 --> 00:02:07,455
+panahon na para mag-practice.
+
+59
+00:02:07,455 --> 00:02:09,518
+Pwede kang pumunta sa LeetCode
+
+60
+00:02:09,518 --> 00:02:11,580
+at magsimula sa Easy problems.
+
+61
+00:02:11,580 --> 00:02:13,830
+Basahin muna ang problem.
+
+62
+00:02:13,830 --> 00:02:15,662
+Subukan mong intindihin kung
+
+63
+00:02:15,662 --> 00:02:17,428
+ano ang hinihinging output,
+
+64
+00:02:17,428 --> 00:02:18,802
+mag-isip ng solution,
+
+65
+00:02:18,802 --> 00:02:20,568
+at saka mo isulat ang code.
+
+66
+00:02:20,568 --> 00:02:23,330
+Don't worry kung hindi mo agad ma-solve.
+
+67
+00:02:23,330 --> 00:02:24,373
+Ang importante,
+
+68
+00:02:24,373 --> 00:02:27,778
+nasasanay kang mag-isip at mag-solve ng problems.
+
+69
+00:02:28,303 --> 00:02:29,953
+Step 6.
+
+70
+00:02:29,953 --> 00:02:32,906
+Kapag marami ka nang na-practice na problems,
+
+71
+00:02:32,906 --> 00:02:34,678
+oras na para gumawa ng app!
+
+72
+00:02:34,678 --> 00:02:36,601
+Maghanap ka sa Google ng 'basic
+
+73
+00:02:36,601 --> 00:02:38,338
+apps to build for beginners'
+
+74
+00:02:38,338 --> 00:02:39,641
+gamit ang programming
+
+75
+00:02:39,641 --> 00:02:41,440
+language na pinag-aaralan mo.
+
+76
+00:02:41,440 --> 00:02:44,735
+Start with simple applications gaya ng calculator,
+
+77
+00:02:44,735 --> 00:02:47,041
+to-do list, o number guessing game.
+
+78
+00:02:47,041 --> 00:02:49,024
+Try mong gumawa ng at least
+
+79
+00:02:49,024 --> 00:02:51,153
+three to five small projects.
+
+80
+00:02:51,153 --> 00:02:54,174
+Dito mo masusubukan kung kaya mo nang gamitin sa
+
+81
+00:02:54,174 --> 00:02:55,622
+actual projects ang mga
+
+82
+00:02:55,622 --> 00:02:57,384
+concepts na pinag-aralan mo.
+
+83
+00:02:57,922 --> 00:02:59,571
+Step 7.
+
+84
+00:02:59,571 --> 00:03:02,210
+Ito ang isang magandang paraan para malaman
+
+85
+00:03:02,210 --> 00:03:04,971
+kung naiintindihan mo talaga ang ginagawa mo.
+
+86
+00:03:04,971 --> 00:03:06,820
+Subukan mong buuin ulit ang
+
+87
+00:03:06,820 --> 00:03:08,395
+isa sa mga projects mo,
+
+88
+00:03:08,395 --> 00:03:09,422
+pero this time,
+
+89
+00:03:09,422 --> 00:03:12,709
+without a tutorial or copying AI-generated code.
+
+90
+00:03:12,709 --> 00:03:15,335
+Kung kaya mo nang gawin ito at maintindihan
+
+91
+00:03:15,335 --> 00:03:18,084
+kung paano gumagana ang bawat part, congrats!
+
+92
+00:03:18,084 --> 00:03:20,784
+At kung nahihirapan ka, okay lang.
+
+93
+00:03:20,784 --> 00:03:23,918
+Balikan mo lang ang lessons mo at subukan ulit.
+
+94
+00:03:24,456 --> 00:03:26,968
+Ngayon, paano naman ang AI?
+
+95
+00:03:26,968 --> 00:03:28,918
+Hindi masamang gumamit ng AI.
+
+96
+00:03:28,918 --> 00:03:30,994
+Pero huwag mong hayaan na ito na
+
+97
+00:03:30,994 --> 00:03:33,006
+ang gumawa ng lahat para sa'yo.
+
+98
+00:03:33,006 --> 00:03:36,030
+Gamitin mo ito para magpaliwanag ng concepts,
+
+99
+00:03:36,030 --> 00:03:37,911
+tumulong maghanap ng errors,
+
+100
+00:03:37,911 --> 00:03:39,793
+o pabilisin ang development.
+
+101
+00:03:39,793 --> 00:03:42,443
+Fundamentals muna ang unahin.
+
+102
+00:03:42,443 --> 00:03:44,420
+Use AI as your assistant,
+
+103
+00:03:44,420 --> 00:03:45,844
+hindi replacement.
+
+104
+00:03:46,369 --> 00:03:49,919
+So, gaano katagal bago ka matutong mag-program?
+
+105
+00:03:49,919 --> 00:03:51,844
+Pwede kang magkaroon ng basic
+
+106
+00:03:51,844 --> 00:03:54,432
+understanding in a few weeks or months.
+
+107
+00:03:54,432 --> 00:03:56,736
+Pero depende pa rin 'yan sa oras na
+
+108
+00:03:56,736 --> 00:03:59,632
+inilalaan mo sa pag-aaral at pagpa-practice.
+
+109
+00:03:59,632 --> 00:04:02,594
+Huwag mong ikumpara ang progress mo sa iba.
+
+110
+00:04:02,594 --> 00:04:05,202
+Start small, practice consistently,
+
+111
+00:04:05,202 --> 00:04:06,544
+and don't give up.
+
+112
+00:04:06,544 --> 00:04:08,600
+May specific programming language
+
+113
+00:04:08,600 --> 00:04:10,219
+ka bang gustong matutunan?
+
+114
+00:04:10,219 --> 00:04:11,467
+Comment mo sa baba,
+
+115
+00:04:11,467 --> 00:04:14,619
+at baka gawan natin 'yan ng tutorial sa susunod!
+
+116
+00:04:14,619 --> 00:04:16,890
+Good luck, future programmer!
+

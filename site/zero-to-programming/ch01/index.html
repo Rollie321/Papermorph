@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="fil" data-stage="portrait" data-hold="0.3">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero to Programming</title>
+<link rel="stylesheet" href="../lib/engine.css">
+<link rel="expect" href="#bar" blocking="render">
+</head>
+<body>
+<script src="../lib/engine.js"></script>
+<script src="audio/fil/timings.js"></script>
+<script src="../img/art.js"></script>
+<script src="../lib/icons.js"></script>
+<script src="../lib/shorts.js"></script>
+<script src="../lib/paper.js"></script>
+<script>
+'use strict';
+const CHAPTER = { number: 1, title: 'Zero to Programming', minutes: 4, language: 'fil' };
+
+const ZT_NAMES = ['variables', 'conditions', 'loops', 'functions', 'arrays'];
+const ZT_SYM = ['x', '?', '↻', 'f()', '[]'];
+
+/* ---------- small pieces this film uses more than once ---------- */
+function ztPush(s, t0, dur, to = 1.035) {
+  const cam = G(s, { x: CX, y: H / 2, s: 1 }), inner = G(cam, { x: -CX, y: -H / 2 });
+  inner._isCam = true;
+  tw(cam, { s: to }, t0, dur, lin);
+  return inner;
+}
+function ztStrip(s, n, t0) {
+  const y = 1120, xs = [80, 210, 340, 470, 600], g = G(s, {});
+  mk('path', { d: `M50 ${y}H630`, stroke: PP.edgeDeep, 'stroke-width': 12, 'stroke-dasharray': '22 18', fill: 'none', opacity: .8 }, g);
+  xs.forEach((x, i) => {
+    const on = i < n, e = G(g, { x, y, o: 0 });
+    ppPaper(e, ppEll(0, 0, 40, 40), on ? PP.teal : PP.cream, { edge: PP.edgeDeep, sh: .12, grain: .3 });
+    ppInk(e, ZT_SYM[i], 0, 11, { size: 30, fill: on ? PP.cream : PP.muted });
+    show(e, t0 + i * .06, .25, back);
+  });
+  return g;
+}
+function ztClosedLaptop(g, x, y, s, t0) {
+  const e = G(g, { x, y, s, o: 0, r: -3 });
+  ppPaper(e, ppRR(-250, -26, 500, 52, 12), PP.paperDeep, { edge: PP.edgeDeep });
+  ppPaper(e, ppRR(-236, -18, 472, 30, 8), PP.cream, { edge: '#d5c6aa', sh: .06, grain: .3 });
+  ppPaper(e, ppEll(-150, 0, 34, 9), PP.mustard, { edge: PP.mustardDeep, sh: .05, grain: .3 });
+  if (t0 <= .01) put(e, { o: 1, s }); else tw(e, { o: 1, s }, t0, .3, back);
+  return e;
+}
+function ztOpenBook(g, x, y, s, t0) {
+  const e = G(g, { x, y, s, o: 0 });
+  mk('path', { d: ppRR(-390, -250, 392, 500, 10), fill: '#2a2118', opacity: .17, transform: 'translate(12 16)' }, e);
+  ppPaper(e, 'M-380 -240Q-190 -280 0 -244V250Q-190 216 -380 256Z', PP.cream, { edge: '#d5c6aa', sh: .08 });
+  ppPaper(e, 'M380 -240Q190 -280 0 -244V250Q190 216 380 256Z', PP.cream, { edge: '#d5c6aa', sh: .08 });
+  mk('path', { d: 'M0 -244V250', stroke: PP.edge, 'stroke-width': 8 }, e);
+  for (let i = 0; i < 7; i++) {
+    mk('path', { d: `M-320 ${-170 + i * 52}Q-190 ${-190 + i * 52} -50 ${-166 + i * 52}`, stroke: PP.muted, 'stroke-width': 6, opacity: .4, fill: 'none' }, e);
+    mk('path', { d: `M50 ${-166 + i * 52}Q190 ${-190 + i * 52} 320 ${-170 + i * 52}`, stroke: PP.muted, 'stroke-width': 6, opacity: .4, fill: 'none' }, e);
+  }
+  if (t0 <= .01) put(e, { o: 1, s }); else tw(e, { o: 1, s }, t0, .35, out);
+  return e;
+}
+function ztProjectCard(g, x, y, w, h, title, t0, { icon = 'code', colour = PP.teal } = {}) {
+  const e = ppCard(g, x, y, w, h, t0, { rot: ((x > CX) ? 2.2 : -2.2) });
+  ppPaper(e, ppRR(-w / 2 + 26, -h / 2 + 34, w - 52, h * .42, 10), PP.paperDeep, { edge: PP.edgeDeep, sh: .07 });
+  ppInk(e, icon, 0, -h / 2 + h * .24, { size: 54, fill: colour, font: MONO });
+  ppInk(e, title, 0, h / 2 - 92, { size: 40, fill: PP.ink });
+  for (let i = 0; i < 3; i++) mk('path', { d: `M${-w / 2 + 56} ${h / 2 - 62 + i * 14}H${w / 2 - 56}`, stroke: PP.muted, 'stroke-width': 5, opacity: .35 }, e);
+  return e;
+}
+function ztCalcApp(g, x, y, w, h, t0) {
+  const e = ppWindow(g, x, y, w, h, t0, { fill: PP.paperDeep });
+  ppInk(e, 'Calculator', 0, -h / 2 + 72, { size: 40, fill: PP.ink });
+  ppPaper(e, ppRR(-w / 2 + 40, -h / 2 + 104, w - 80, 132, 10), PP.cream, { edge: '#d5c6aa', sh: .07 });
+  ppInk(e, '128', w / 2 - 78, -h / 2 + 190, { size: 66, fill: PP.ink, font: MONO, anchor: 'end' });
+  const keys = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '0', '.', '='];
+  keys.forEach((k, i) => {
+    const cx = -w / 2 + 80 + (i % 3) * ((w - 160) / 3), cy = -h / 2 + 300 + Math.floor(i / 3) * 96;
+    ppPaper(e, ppRR(cx - 44, cy - 38, 88, 76, 10), k === '=' ? PP.mustard : PP.cream, { edge: PP.edgeDeep, sh: .08, grain: .3 });
+    ppInk(e, k, cx, cy + 16, { size: 46, fill: PP.ink, font: MONO });
+  });
+  return e;
+}
+function ztCheckBadge(g, x, y, t0, label = 'Accepted') {
+  const e = G(g, { x, y, o: 0 });
+  ppPaper(e, ppEll(0, 0, 74, 74), PP.teal, { edge: PP.tealDeep, sh: .14 });
+  ppCheck(e, 0, 0, 86, .0, { colour: PP.cream, stroke: PP.teal });
+  ppKey(e, label, 0, 122, .1, { size: 32, fill: PP.teal, ink: PP.cream });
+  show(e, t0, .3, back);
+  return e;
+}
+
+/* ---------- the ten scenes ---------- */
+const OPEN_PRE = .3;
+const BEATS = [
+  // 1 · The hook: a student at a laptop, a wall of a textbook, then a roadmap
+  ['hook', 'The hook', (m, D) => {
+    const p = panel(0);
+    let s = shot(p, 0, m('hayaan') + .1);
+    const inner = ztPush(s, 0, D, 1.04);
+    ppGround(inner);
+    // desk and the student sitting behind it
+    const ch = ppStudent(inner, { x: 452, y: 1330, s: .86, pose: 'sit', expr: 'focus' });
+    ppBreathe(ch, .7);
+    const desk = G(inner, {});
+    ppPaper(desk, ppRR(96, 1230, 710, 210, 18), PP.paperDeep, { edge: PP.edgeDeep });
+    ppPaper(desk, ppRR(96, 1222, 710, 26, 10), PP.cream, { edge: '#d5c6aa', sh: .05, grain: .3 });
+    const lap = ppLaptop(inner, 452, 1150, 1.02);
+    ppCode(lap.screen, [[['# hello, world', PP.muted]]], -150, -212, { size: 26 });
+    mk('rect', { x: -150, y: -176, width: 12, height: 30, fill: PP.mustard }, lap.screen);
+    // the first question marks, then the whole textbook
+    ppQ(inner, 336, 646, 108, m('beginner') + .02);
+    ppQ(inner, 470, 596, 86, m('beginner') + .14);
+    ppQ(inner, 596, 672, 96, m('beginner') + .26);
+    ch.setExpr('confused', m('beginner') - .12);
+    const bk = ppBook(inner, 706, 1010, .96);
+    put(bk, { o: 0, x: 960, y: 1030 });
+    tw(bk, { o: 1, x: 706, y: 1010, r: -4 }, m('background'), .38, out);
+    sfx('hook', m('background'), 'thud', 1.5);
+    ch.setExpr('wow', m('background') + .05);
+    sfx('hook', m('beginner'), 'pop', .5);
+
+    // the book leaves; the roadmap unrolls across the frame
+    const s2 = shot(p, m('hayaan') + .1, m('roadmap') + .2, { swipe: true });
+    const inn2 = ztPush(s2, m('hayaan'), D - m('hayaan'), 1.03);
+    ppGround(inn2);
+    const ch2 = ppStudent(inn2, { x: 250, y: 1180, s: .8, pose: 'read', expr: 'focus' });
+    ppBreathe(ch2, .8);
+    const bk2 = ppBook(inn2, 760, 940, .85);
+    put(bk2, { o: 1, x: 760, y: 940, r: 3 });
+    tw(bk2, { o: 1, x: 1010, y: 960, r: 16 }, m('hayaan') + .1, .5, out);
+    const roadWrap = G(inn2, { x: 450, y: 1180, s: 1 });
+    ppRoad(roadWrap, [[-470, 40], [-260, -10], [-60, 44], [140, 4], [330, 46], [500, 10]], 110, m('hayaan') + .4);
+
+    // the title and the morph into two cards
+    const s3 = shot(p, m('roadmap') + .2, undefined);
+    ppGround(s3);
+    const inn3 = ztPush(s3, m('roadmap'), D - m('roadmap'), 1.02);
+    const rw = G(inn3, { x: 450, y: 840, s: 1.15 });
+    ppRoad(rw, [[-480, 70], [-280, 20], [-70, 74], [130, 24], [340, 76], [510, 30]], 120, 0);
+    const t1 = ppInk(inn3, 'ZERO TO', CX, 300, { size: 96, fill: PP.ink, ls: .02 });
+    const t2 = ppInk(inn3, 'PROGRAMMING', CX, 400, { size: 96, fill: PP.ink, ls: .02 });
+    put(t1, { o: 0, y: 330 }); put(t2, { o: 0, y: 430 });
+    tw(t1, { o: 1, y: 300 }, m('roadmap') + .25, .35, out);
+    tw(t2, { o: 1, y: 400 }, m('roadmap') + .35, .35, out);
+    const roadKey = ppKey(inn3, 'ROADMAP', CX, 520, m('roadmap') + .8, { size: 40 });
+    sfx('hook', m('roadmap') + .5, 'page', .7);
+    // two sheets grow out of the roadmap: the next scene's cards
+    const ca = G(inn3, { x: 225, y: 900, o: 0, s: .3 }), cb = G(inn3, { x: 675, y: 900, o: 0, s: .3 });
+    ppPaper(ca, ppRR(-190, -390, 380, 780, 12), PP.cream, { edge: PP.edgeDeep });
+    ppPaper(cb, ppRR(-190, -390, 380, 780, 12), PP.cream, { edge: PP.edgeDeep });
+    tw(ca, { o: 1, s: 1 }, D - 1.35, .45, out); tw(cb, { o: 1, s: 1 }, D - 1.28, .45, out);
+    tw(rw, { o: 0 }, D - 1.1, .3);
+    tw(t1, { o: 0 }, D - 1.2, .25); tw(t2, { o: 0 }, D - 1.2, .25);
+    tw(roadKey, { o: 0 }, D - 1.2, .25);
+    ppFold(s3, D - .5);
+  }, { pre: OPEN_PRE }],
+
+  // 2 · Step 1: two language cards, and one of them chosen
+  ['choose', 'Step 1', (m, D) => {
+    const p = panel(0);
+    const s = shot(p, 0, undefined);
+    ppGround(s);
+    ppUnfold(s, 0);
+    const inn = ztPush(s, 0, D, 1.025);
+    ppStep(inn, 1, m('step'));
+    const buildCard = (x, logo, name, code, size, rot) => {
+      const c = ppCard(inn, x, 760, 370, 780, m('step') + .08, { rot, fill: PP.cream });
+      ppLogo(c, logo, 0, -268, 168, .0);
+      ppKey(c, name, 0, -128, .05, { size: 40, fill: logo === 'python' ? PP.mustard : PP.teal, ink: PP.cream });
+      ppPaper(c, ppRR(-156, -78, 312, 200, 10), PP.screen, { edge: PP.screenEdge, sh: .12, grain: .25 });
+      const lines = code.map(l => Array.isArray(l[0]) ? l : [[l, PP.cream]]);
+      ppCode(c, lines, -140, -((lines.length - 1) * size * 1.55) / 2 + 6, { size, lh: 1.55 });
+      return c;
+    };
+    const L = buildCard(225, 'python', 'PYTHON', [[['print("Hello World!")', PP.green]]], 26, -2.4);
+    const R = buildCard(675, 'c', 'C', [
+      [['#include <stdio.h>', PP.yellow]],
+      [['int main() {', PP.cream]],
+      [['    printf("Hello World!\\n");', PP.cream]],
+      [['    return 0;', PP.cream]],
+      [['}', PP.cream]]
+    ], 17.5, 2.4);
+    const ch = ppStudent(inn, { x: 450, y: 1590, s: .6, pose: 'think', expr: 'think' });
+    ppBreathe(ch, .8);
+    // consider each in turn
+    tw(L, { s: 1.05, r: -3 }, m('python'), .35, back);
+    tw(R, { s: .98, r: 2.8 }, m('python'), .35, out);
+    ppKey(inn, 'MADALING BASAHIN', 240, 330, m('python') + .5, { size: 28, fill: PP.teal, ink: PP.cream });
+    tw(R, { s: 1.05, r: 3 }, m('c'), .35, back);
+    tw(L, { s: .98, r: -2.8 }, m('c'), .35, out);
+    ppKey(inn, 'SA SCHOOL', 660, 330, m('c') + .4, { size: 28, fill: PP.red, ink: PP.cream });
+    // the choice: the Python card comes forward, C slides to the side but stays
+    ch.setExpr('happy', m('one') - .2);
+    tw(L, { x: 400, y: 760, s: 1.12, r: 0 }, m('one'), .5, io);
+    tw(R, { x: 1010, y: 780, s: .9, r: 8, o: .75 }, m('one') + .1, .55, io);
+    tw(ch.g, { x: 650 }, m('one'), .45, io);
+    sfx('choose', m('one'), 'whoosh', .5);
+    // the card folds into a laptop
+    tw(L, { s: .04, r: -8 }, D - 1.35, .45, io);
+    ztClosedLaptop(inn, 450, 1180, .82, D - 1.05);
+    ppFold(s, D - .5);
+  }],
+
+  // 3 · Step 2: install the tools, a YouTube tutorial, a check mark
+  ['tools', 'Step 2', (m, D) => {
+    const p = panel(0);
+    const s = shot(p, 0, undefined);
+    ppGround(s);
+    ppUnfold(s, 0);
+    const inn = ztPush(s, 0, D, 1.025);
+    ppStep(inn, 2, m('step'));
+    const shut = ztClosedLaptop(inn, 452, 1240, 1.1, m('step') + .1);
+    const ch = ppStudent(inn, { x: 160, y: 1560, s: .7, pose: 'stand', expr: 'focus' });
+    ppBreathe(ch, .8);
+    // the laptop opens into an install window
+    const lap = ppLaptop(inn, 452, 1180, 1.12);
+    put(lap.g, { o: 0 });
+    tw(lap.g, { o: 1 }, m('install'), .35, out);
+    tw(shut, { o: 0 }, m('install'), .3);
+    sfx('tools', m('install'), 'pop', .6);
+    const win = ppWindow(inn, 452, 1000, 470, 300, m('install') + .15, { fill: PP.cream });
+    ppInk(win, 'Python Setup', 0, -88, { size: 34, fill: PP.ink });
+    ppInk(win, 'Installing…', 0, -30, { size: 28, fill: PP.muted });
+    const pr = ppProgress(inn, 452, 1120, 380, m('install') + .4, { label: '' });
+    prog(q => pr.fill.setAttribute('width', Math.max(0, (pr.w - 8) * q)), m('install') + .4, m('slow') - m('install') - 1.5, lin);
+    // the search that gets you there
+    ppLogo(inn, 'youtube', 152, 388, 96, m('youtube'));
+    ppSearch(inn, 500, 530, 700, 'How to install Python for beginners', m('youtube') + .1, { logo: 'youtube' });
+    // installed, and a check mark
+    ch.setExpr('happy', m('slow') - .2);
+    const done = ppKey(inn, 'Installed', 452, 1030, m('slow'), { size: 44, fill: PP.teal, ink: PP.cream });
+    ppCheck(inn, 690, 1018, 84, m('slow') + .3);
+    sfx('tools', m('slow'), 'tick', 1.2);
+    tw(win, { o: .25 }, m('slow') + .2, .3);
+    // the editor the next scene opens on: the check becomes a blinking cursor
+    tw(win, { o: .2 }, m('instruction') - .1, .3);
+    tw(done, { o: .2 }, m('instruction') - .1, .3);
+    tw(pr.g, { o: .2 }, m('instruction') - .1, .3);
+    const ed = G(inn, { x: 452, y: 1020, o: 0 });
+    ppPaper(ed, ppRR(-220, -150, 440, 300, 14), PP.screen, { edge: PP.screenEdge, sh: .14, grain: .2 });
+    ppInk(ed, 'hello.py', -190, -104, { size: 24, fill: PP.cream, weight: 500, anchor: 'start' });
+    show(ed, m('instruction'), .3, lin);
+    const cur = mk('rect', { x: -188, y: -50, width: 16, height: 44, fill: PP.mustard, opacity: 0 }, ed);
+    prog(q => { cur.setAttribute('opacity', q); }, m('instruction') + .1, .2, lin);
+    clockRun(t => cur.setAttribute('opacity', (Math.floor(t * 2.2) % 2 && t > 0) ? 1 : 0), 0, { tail: true });
+    ppFold(s, D - .5);
+  }],
+
+  // 4 · Step 3: a first program, an error, and how to read it
+  ['first', 'Step 3', (m, D) => {
+    const p = panel(0);
+    const s = shot(p, 0, m('error'), { whip: true });
+    ppGround(s);
+    ppUnfold(s, 0);
+    ppStep(s, 3, m('step'));
+    const ed = G(s, { x: 450, y: 760, s: 1, o: 1 });
+    ppWindow(ed, 0, 0, 800, 520, m('step') + .1, { fill: PP.screen, bar: '#171b22' });
+    ppInk(ed, 'hello.py', -350, -212, { size: 26, fill: PP.cream, weight: 500, anchor: 'start' });
+    ['#cf5638', '#e3ab3f', '#2f6f73'].forEach((c, i) => mk('circle', { cx: 330 + i * 22, cy: -214, r: 7, fill: c }, ed));
+    const typed = ppType(ed, [[['print(', PP.yellow], ['"Hello World!"', PP.green], [')', PP.yellow]]], -340, -108, 1.5, m('goal') - 1.7, { size: 40, lh: 1.5 });
+    const ch = ppStudent(s, { x: 235, y: 1520, s: .68, pose: 'build', expr: 'focus' });
+    ppBreathe(ch, .8);
+    // it runs
+    const out = ppKey(s, 'HELLO WORLD!', 520, 1140, m('goal'), { size: 52, fill: PP.teal, ink: PP.cream });
+    ppCheck(s, 750, 1140, 50, m('goal') + .3);
+    ch.setExpr('happy', m('goal') + .2);
+    sfx('first', m('goal'), 'tick', 1.2);
+
+    // the mistake: a missing quote
+    const s2 = shot(p, m('error'), m('normal') - .3, { whip: true });
+    ppGround(s2);
+    const ed2 = G(s2, { x: 450, y: 700 });
+    ppWindow(ed2, 0, 0, 800, 470, m('error'), { fill: PP.screen, bar: '#171b22' });
+    ppInk(ed2, 'hello.py', -350, -188, { size: 26, fill: PP.cream, weight: 500, anchor: 'start' });
+    ppCode(ed2, [[['print("Hello World!)', PP.green]]], -340, -70, { size: 38, t0: m('error') + .1 });
+    const err = ppKey(s2, 'SyntaxError', 450, 1020, m('error') + .5, { size: 62, fill: PP.red, ink: PP.cream });
+    sfx('first', m('error') + .5, 'bang', 1.3);
+    const ch2 = ppStudent(s2, { x: 250, y: 1580, s: .56, pose: 'confused', expr: 'confused' });
+    ppBreathe(ch2, .9);
+    // read it, then ask
+    ppMagnifier(s2, 660, 650, .8, m('error') + 2.0);
+    ch2.setExpr('think', m('error') + 2.1);
+    ppLogo(s2, 'google', 570, 1170, 86, m('error') + 3.0);
+    ppLogo(s2, 'chatgpt', 710, 1170, 100, m('error') + 3.15);
+    ppSearch(s2, 450, 340, 760, 'What does this error mean?', m('error') + 3.3, {});
+    // the answer, and a calm reader
+    const s3 = shot(p, m('normal') - .3, undefined, { swipe: true });
+    ppGround(s3);
+    const card = ppCard(s3, 460, 820, 700, 560, 0, { rot: -1.5 });
+    ppInk(card, 'Read the error message.', 0, -160, { size: 44, fill: PP.ink });
+    ['“A quote is missing.”', '“Read the message.”', '“Then try again.”'].forEach((l, i) => ppInk(card, l, 0, -60 + i * 78, { size: 32, fill: i ? PP.muted : PP.ink, weight: 500 }));
+    const ch3 = ppStudent(s3, { x: 150, y: 1540, s: .68, pose: 'read', expr: 'focus' });
+    ppBreathe(ch3, .8);
+    ch3.setExpr('smile', m('normal') + 1.2);
+    ppKey(s3, 'NORMAL LANG', 450, 340, m('normal') + .2, { size: 46, fill: PP.mustard });
+    // the magnifier becomes a round window onto the open book
+    const mag = ppMagnifier(s3, 450, 820, 1.3, m('normal') + 1.0);
+    tw(mag, { s: 5.2, o: 0 }, m('normal') + 2.0, .7, io);
+    ztOpenBook(s3, 450, 820, 1.0, m('normal') + 2.3);
+    ppFold(s3, D - .5);
+  }],
+
+  // 5 · Step 4: the fundamentals, each drawn as paper, on a growing roadmap
+  ['fundamentals', 'Step 4', (m, D) => {
+    const p = panel(0);
+    // opening: the book and the two tutorial places
+    let s = shot(p, 0, m('fundamentals'), {});
+    ppGround(s);
+    ppUnfold(s, 0);
+    ppStep(s, 4, m('step'));
+    ztOpenBook(s, 450, 720, .96, m('step') + .15);
+    ppLogo(s, 'youtube', 250, 380, 108, m('step') + .5);
+    ppLogo(s, 'w3schools', 450, 380, 108, m('step') + .62);
+    ppKey(s, 'TUTORIALS', 450, 1120, m('step') + .8, { size: 40 });
+    const ch = ppStudent(s, { x: 740, y: 1560, s: .62, pose: 'read', expr: 'focus' });
+    ppBreathe(ch, .8);
+
+    // the roadmap appears, empty
+    s = shot(p, m('fundamentals'), m('variables'), { whip: true });
+    ppGround(s);
+    const roadWrap = G(s, { x: 450, y: 860, s: 1 });
+    ppRoad(roadWrap, [[-20, -480], [-120, -300], [60, -120], [-90, 60], [80, 240], [-10, 430]], 150, 0);
+    ztStrip(s, 0, m('fundamentals') + .2);
+    ppKey(s, 'FUNDAMENTALS', 450, 300, m('fundamentals') + .1, { size: 58 });
+    const ch2 = ppStudent(s, { x: 760, y: 1280, s: .5, pose: 'think', expr: 'focus' });
+    ppBreathe(ch2, .8);
+
+    // 1 variables
+    s = shot(p, m('variables'), m('conditions'), {});
+    ppGround(s);
+    ppKey(s, 'VARIABLES', 450, 300, m('variables') + .05, { size: 62 });
+    ppStorage(s, 450, 750, 440, 300, 'VARIABLES', 'x = 10', m('variables') + .1);
+    ppInk(s, 'information', 450, 1020, { size: 36, fill: PP.muted });
+    ztStrip(s, 1, m('variables') + .4);
+    ppStudent(s, { x: 760, y: 1290, s: .45, pose: 'build', expr: 'focus' });
+
+    // 2 conditions
+    s = shot(p, m('conditions'), m('loops'), { whip: true });
+    ppGround(s);
+    ppKey(s, 'CONDITIONS', 450, 300, m('conditions') + .05, { size: 60 });
+    ppFork(s, 450, 840, m('conditions') + .1);
+    ztStrip(s, 2, m('conditions') + .4);
+    ppInk(s, 'desisyon', 450, 1040, { size: 36, fill: PP.muted });
+    ppStudent(s, { x: 765, y: 1300, s: .44, pose: 'think', expr: 'think' });
+
+    // 3 loops
+    s = shot(p, m('loops'), m('functions'), { whip: true });
+    ppGround(s);
+    ppKey(s, 'LOOPS', 450, 300, m('loops') + .05, { size: 66 });
+    ppLoop(s, 450, 800, m('loops') + .1);
+    ztStrip(s, 3, m('loops') + .4);
+    ppInk(s, 'maulit', 450, 1030, { size: 36, fill: PP.muted });
+    ppStudent(s, { x: 760, y: 1290, s: .45, pose: 'build', expr: 'focus' });
+
+    // 4 functions
+    s = shot(p, m('functions'), m('arrays'), { whip: true });
+    ppGround(s);
+    ppKey(s, 'FUNCTIONS', 450, 300, m('functions') + .05, { size: 60 });
+    ppMachine(s, 450, 800, m('functions') + .1);
+    ztStrip(s, 4, m('functions') + .4);
+    ppInk(s, 'reusable', 450, 1030, { size: 36, fill: PP.muted });
+    ppStudent(s, { x: 760, y: 1290, s: .45, pose: 'build', expr: 'focus' });
+
+    // 5 arrays
+    s = shot(p, m('arrays'), m('take'), { whip: true });
+    ppGround(s);
+    ppKey(s, 'ARRAYS', 450, 300, m('arrays') + .05, { size: 62 });
+    ppArray(s, 450, 780, m('arrays') + .1);
+    ztStrip(s, 5, m('arrays') + .4);
+    ppInk(s, 'maraming values', 450, 1020, { size: 36, fill: PP.muted });
+    ppStudent(s, { x: 760, y: 1290, s: .45, pose: 'cheer', expr: 'happy' });
+
+    // take your time, then the array boxes stretch into challenge cards
+    s = shot(p, m('take'), undefined, { swipe: true });
+    ppGround(s);
+    const rw = G(s, { x: 450, y: 890, s: 1.06 });
+    ppRoad(rw, [[-30, -440], [-120, -270], [60, -90], [-80, 80], [80, 250], [-10, 410]], 160, 0);
+    for (let i = 0; i < 5; i++) {
+      const yy = -330 + i * 168, e = G(rw, { x: i % 2 ? 20 : -40, y: yy, o: 0, s: .5 });
+      ppPaper(e, ppEll(0, 0, 54, 54), PP.teal, { edge: PP.tealDeep, sh: .12, grain: .3 });
+      ppInk(e, ZT_SYM[i], 0, 14, { size: 36, fill: PP.cream });
+      tw(e, { o: 1, s: 1 }, m('take') + .4 + i * .12, .3, back);
+    }
+    const ch3 = ppStudent(s, { x: 710, y: 1520, s: .60, pose: 'build', expr: 'focus' });
+    ppBreathe(ch3, .8);
+    ppKey(s, 'TAKE YOUR TIME', 450, 340, m('take') + .2, { size: 44 });
+    // the row of array boxes becomes a row of challenge cards
+    for (let i = 0; i < 3; i++) {
+      const c = ppCard(s, 210 + i * 240, 720, 210, 150, D - 1.5 + i * .1, { rot: -3 + i * 2 });
+      ppKey(c, 'EASY', 0, -38, .0, { size: 26, fill: PP.teal, ink: PP.cream });
+      ppInk(c, i === 0 ? 'Two Sum' : i === 1 ? 'Add Two' : 'Reverse', 0, 34, { size: 28, fill: PP.ink });
+    }
+    ppFold(s, D - .5);
+  }],
+
+  // 6 · Step 5: LeetCode, both screenshots as they are, a wrong try and a right one
+  ['practice', 'Step 5', (m, D) => {
+    const p = panel(0);
+    let s = shot(p, 0, m('read'), {});
+    ppGround(s);
+    ppUnfold(s, 0);
+    ppStep(s, 5, m('step'));
+    ppLogo(s, 'leetcode', 450, 490, 180, m('practice') - .1);
+    ppKey(s, 'PRACTICE', 450, 650, m('practice') + .1, { size: 56, fill: PP.mustard });
+    ppShotPlate(s, 'leetcode-problem', 430, 960, 800, m('practice') + .40, { dur: 6.5, rot: -1 });
+    const ch = ppStudent(s, { x: 90, y: 1600, s: .41, pose: 'read', expr: 'focus' });
+    ppBreathe(ch, .7);
+
+    // the problem and the language selector, whole
+    s = shot(p, m('read'), m('dont'), { whip: true });
+    ppGround(s);
+    ppShotPlate(s, 'leetcode-lang', 410, 620, 800, m('read') + .05, { dur: 5, rot: 0 });
+    ppKey(s, 'TWO SUM · EASY', 450, 300, m('read') + .2, { size: 42, fill: PP.teal, ink: PP.cream });
+    ppInk(s, 'language selector ↓', 500, 388, { size: 25, fill: PP.muted });
+    // the sketch, then a wrong try crossed out
+    const card = ppCard(s, 450, 1000, 640, 300, m('read') + 3.4, { rot: 1.2 });
+    ppInk(card, 'solution:', -280, -96, { size: 26, fill: PP.muted, anchor: 'start', weight: 500 });
+    ppInk(card, 'for each number:', -280, -40, { size: 30, fill: PP.ink, anchor: 'start', weight: 500 });
+    const wrong = ppInk(card, 'just add them all', -280, 28, { size: 30, fill: PP.red, anchor: 'start', weight: 500 });
+    const st = path(card, 'M-286 18H120', { stroke: PP.red, 'stroke-width': 7, 'stroke-linecap': 'round' });
+    put(st, { d: 0 });
+    draw(st, m('read') + 4.2, .3);
+    ppInk(card, '✓ read the expected output', -280, 92, { size: 30, fill: PP.teal, anchor: 'start', weight: 500 });
+    ppInk(card, '✓ then write the code', -280, 140, { size: 30, fill: PP.teal, anchor: 'start', weight: 500 });
+    const ch2 = ppStudent(s, { x: 105, y: 1610, s: .42, pose: 'read', expr: 'focus' });
+    ppBreathe(ch2, .8);
+
+    // the accepted check, which becomes the project window
+    s = shot(p, m('dont'), undefined, { swipe: true });
+    ppGround(s);
+    ztCheckBadge(s, 450, 640, m('dont') + .1);
+    ppKey(s, 'NASANAY KA NA', 450, 870, m('dont') + .7, { size: 40, fill: PP.mustard });
+    const ch3 = ppStudent(s, { x: 450, y: 1540, s: .60, pose: 'cheer', expr: 'happy' });
+    ppBreathe(ch3, .8);
+    const win = G(s, { x: 450, y: 760, s: .2, o: 0 });
+    ppWindow(win, 0, 0, 560, 400, undefined, { fill: PP.cream });
+    ppInk(win, 'Your project', 0, -40, { size: 46, fill: PP.ink });
+    ppInk(win, 'build it yourself', 0, 30, { size: 30, fill: PP.muted });
+    tw(win, { s: 1, o: 1 }, D - 1.5, .6, io);
+    tw(ch3.g, { o: 0 }, D - 1.3, .3);
+    ppFold(s, D - .5);
+  }],
+
+  // 7 · Step 6: three small projects, five of them built
+  ['projects', 'Step 6', (m, D) => {
+    const p = panel(0);
+    let s = shot(p, 0, m('start'), {});
+    ppGround(s);
+    ppUnfold(s, 0);
+    ppStep(s, 6, m('step'));
+    ppLogo(s, 'google', 150, 380, 92, m('search') - .2);
+    ppSearch(s, 500, 520, 700, 'basic apps to build for beginners in Python', m('search') + .05, {});
+    ppKey(s, 'GAWA NG APP', 450, 760, m('search') + .8, { size: 46 });
+    const ch = ppStudent(s, { x: 170, y: 1520, s: .64, pose: 'think', expr: 'focus' });
+    ppBreathe(ch, .8);
+
+    // three cards, and a student building them
+    s = shot(p, m('start'), m('actual'), { whip: true });
+    ppGround(s);
+    ppKey(s, 'PROJECTS', 450, 300, m('start') + .05, { size: 58 });
+    const cards = [
+      ztProjectCard(s, 450, 680, 560, 360, 'Calculator', m('start') + .2, { icon: '1+2=' }),
+      ztProjectCard(s, 240, 980, 380, 260, 'To-do list', m('start') + .45, { icon: '☑' }),
+      ztProjectCard(s, 670, 980, 380, 260, 'Number guessing game', m('start') + .7, { icon: '?' })
+    ];
+    const ch2 = ppStudent(s, { x: 790, y: 1600, s: .56, pose: 'build', expr: 'focus' });
+    ppBreathe(ch2, .8);
+    const pr = ppProgress(s, 450, 430, 420, m('start') + 1.0, { label: 'projects' });
+    const mark = [['1/5', m('start') + 1.3], ['3/5', m('three') - .5], ['5/5', m('three') + .3]];
+    const lab = ppInk(s, '0/5', 450, 472, { size: 30, fill: PP.ink });
+    // the bar moves in three steps, each a tween of its own
+    prog(q => { pr.fill.setAttribute('width', (pr.w - 8) * .2 * q); lab.textContent = q >= 1 ? '1/5' : '0/5'; }, mark[0][1], .3, out);
+    prog(q => { pr.fill.setAttribute('width', (pr.w - 8) * (.2 + .4 * q)); lab.textContent = q >= 1 ? '3/5' : '1/5'; }, mark[1][1], .3, out);
+    prog(q => { pr.fill.setAttribute('width', (pr.w - 8) * (.6 + .4 * q)); lab.textContent = q >= 1 ? '5/5' : '3/5'; }, mark[2][1], .3, out);
+    sfx('projects', m('three'), 'tick', .8);
+
+    // the finished cards stack into one application
+    s = shot(p, m('actual'), undefined, { swipe: true });
+    ppGround(s);
+    const stack = G(s, { x: 450, y: 800, s: 1 });
+    cards.forEach((c, i) => {
+      const x = i === 0 ? 450 : i === 1 ? 240 : 670, y = i === 0 ? 680 : 980;
+      // redraw the same cards at their places, then slide them into a stack
+      const e = G(s, { x, y, o: 1, s: .8, r: i ? 3 - i * 3 : 0 });
+      ppPaper(e, ppRR(-180, -120, 360, 240, 12), PP.cream, { edge: PP.edgeDeep });
+      ppInk(e, ['Calculator', 'To-do list', 'Guessing game'][i], 0, -10, { size: 32, fill: PP.ink });
+      ppInk(e, '✓', 0, 76, { size: 40, fill: PP.teal });
+      tw(e, { x: 450, y: 740 - i * 14, s: .72, r: (i - 1) * 4 }, m('actual') + .1 + i * .1, .55, io);
+    });
+    ppKey(s, '3 PROJECTS', 450, 500, m('actual') + .5, { size: 34, fill: PP.mustard });
+    const ch3 = ppStudent(s, { x: 730, y: 1590, s: .56, pose: 'cheer', expr: 'happy' });
+    ppBreathe(ch3, .9);
+    ppKey(s, 'NAGANA!', 230, 1010, m('actual') + .9, { size: 42, fill: PP.teal, ink: PP.cream });
+    const w2 = G(s, { x: 450, y: 800, s: .3, o: 0 });
+    ppWindow(w2, 0, 0, 620, 440, undefined, { fill: PP.cream });
+    ppInk(w2, 'Your app', 0, -20, { size: 52, fill: PP.ink });
+    tw(w2, { s: 1, o: 1 }, D - 1.4, .55, io);
+    ppFold(s, D - .5);
+  }],
+
+  // 8 · Step 7: wipe the code, rebuild from the idea, celebrate
+  ['test', 'Step 7', (m, D) => {
+    const p = panel(0);
+    let s = shot(p, 0, m('congrats'), {});
+    ppGround(s);
+    ppUnfold(s, 0);
+    ppStep(s, 7, m('step'));
+    const app = ztCalcApp(s, 450, 700, 640, 700, m('step') + .1);
+    const ch = ppStudent(s, { x: 150, y: 1520, s: .64, pose: 'read', expr: 'focus' });
+    ppBreathe(ch, .8);
+    ppKey(s, 'WITHOUT TUTORIAL', 450, 300, m('rebuild') - .1, { size: 40, fill: PP.red, ink: PP.cream });
+    // the eraser wipes the code, the idea stays
+    const code = G(app, { x: -250, y: -160 });
+    ppPaper(code, ppRR(-180, -80, 360, 160, 8), PP.screen, { edge: PP.screenEdge, sh: .1, grain: .2 });
+    ppCode(code, [[['print("128")', PP.green]]], -150, 0, { size: 30 });
+    const er = ppEraser(s, 760, 600, .7, m('rebuild') + .3);
+    tw(er, { x: 360, y: 600, r: 4 }, m('rebuild') + .5, .8, io);
+    hide(er, m('rebuild') + 1.4, .3);
+    tw(code, { o: 0 }, m('rebuild') + 1.0, .4);
+    const pr = ppProgress(s, 620, 1120, 360, m('rebuild') + 1.4, { label: 'rebuild' });
+    prog(q => pr.fill.setAttribute('width', (pr.w - 8) * q), m('rebuild') + 1.4, m('congrats') - m('rebuild') - 1.6, lin);
+    const ch2 = ppStudent(s, { x: 210, y: 1520, s: .64, pose: 'build', expr: 'focus' });
+    put(ch2.g, { o: 0 });
+    show(ch2.g, m('rebuild') + .4, .3, lin); hide(ch.g, m('rebuild') + .4, .3, lin);
+    ppBreathe(ch2, .8);
+    // it works
+    const s2 = shot(p, m('congrats'), m('okay'), { whip: true });
+    ppGround(s2);
+    ztCalcApp(s2, 450, 700, 620, 680, m('congrats'));
+    ztCheckBadge(s2, 700, 980, m('congrats') + .2, 'It works!');
+    const ch3 = ppStudent(s2, { x: 160, y: 1540, s: .58, pose: 'cheer', expr: 'happy' });
+    ppBreathe(ch3, 1);
+    ppKey(s2, 'CONGRATS!', 450, 270, m('congrats') + .3, { size: 54, fill: PP.mustard });
+    sfx('test', m('congrats') + .2, 'bang', 1.2);
+    // the speech bubble with the AI mark the next scene opens on
+    const s3 = shot(p, m('okay'), undefined, { swipe: true });
+    ppGround(s3);
+    const ch4 = ppStudent(s3, { x: 220, y: 1490, s: .66, pose: 'read', expr: 'focus' });
+    ppBreathe(ch4, .8);
+    ppKey(s3, 'OKAY LANG', 600, 360, m('okay') + .1, { size: 44, fill: PP.teal, ink: PP.cream });
+    const bub = ppBubble(s3, 560, 820, 460, 300, m('okay') + .5);
+    ppLogo(bub, 'chatgpt', 0, -10, 150, m('okay') + .7);
+    ppFold(s3, D - .5);
+  }],
+
+  // 9 · AI: an assistant, not a replacement
+  ['ai', 'AI', (m, D) => {
+    const p = panel(0);
+    let s = shot(p, 0, m('use'), {});
+    ppGround(s);
+    ppUnfold(s, 0);
+    const ch = ppStudent(s, { x: 250, y: 1520, s: .68, pose: 'stand', expr: 'focus' });
+    ppBreathe(ch, .8);
+    ppRobot(s, 660, 1490, .9, m('ai') - .1);
+    ppKey(s, 'AI', 450, 320, m('ai') + .1, { size: 120, fill: PP.mustard });
+    // the robot offers a whole block of code
+    const code = G(s, { x: 600, y: 800, o: 0 });
+    ppPaper(code, ppRR(-190, -100, 380, 200, 10), PP.screen, { edge: PP.screenEdge, sh: .14, grain: .2 });
+    ppCode(code, [[['def sort(list):', PP.yellow]], [['    return sorted(list)', PP.green]]], -160, -42, { size: 24 });
+    show(code, m('notbad') + .2, .3, out);
+    ppKey(s, 'ASSISTANT', 690, 1150, m('notbad') + .5, { size: 30, fill: PP.red, ink: PP.cream });
+    ch.setExpr('confused', m('notbad') + .4);
+    // examine it; ask it to explain
+    const s2 = shot(p, m('use'), m('fundamentals'), { whip: true });
+    ppGround(s2);
+    const ch2 = ppStudent(s2, { x: 220, y: 1520, s: .7, pose: 'think', expr: 'think' });
+    ppBreathe(ch2, .9);
+    ppRobot(s2, 690, 1490, .9);
+    const b = ppBubble(s2, 250, 720, 360, 240, m('use') + .1, { rot: -3 });
+    ppInk(b, 'Explain this line?', 0, -30, { size: 31, fill: PP.ink });
+    ppInk(b, 'Why sorted()?', 0, 30, { size: 31, fill: PP.ink });
+    const b2 = ppBubble(s2, 620, 880, 380, 260, m('use') + 2.2, { rot: 3 });
+    ppInk(b2, 'It puts the items', 0, -26, { size: 28, fill: PP.ink });
+    ppInk(b2, 'in order. You can', 0, 22, { size: 28, fill: PP.ink });
+    ppInk(b2, 'use it here because…', 0, 70, { size: 28, fill: PP.ink });
+    ch2.setExpr('smile', m('use') + 3.0);
+    ppKey(s2, 'GAMITIN LANG', 450, 330, m('use') + .5, { size: 32, fill: PP.mustard });
+    // the sentence the film is making
+    const s3 = shot(p, m('fundamentals'), undefined, { swipe: true });
+    ppGround(s3, { colour: PP.paperDeep });
+    const e = G(s3, { x: 450, y: 760, s: .8, o: 0 });
+    ppPaper(e, ppRR(-390, -250, 780, 500, 16), PP.ink, { edge: '#12141a', sh: .2, grain: .25 });
+    ppInk(e, 'AI IS YOUR ASSISTANT,', 0, -90, { size: 58, fill: PP.cream });
+    ppInk(e, 'NOT YOUR REPLACEMENT.', 0, 10, { size: 58, fill: PP.mustard });
+    ppInk(e, 'FUNDAMENTALS MUNA.', 0, 150, { size: 34, fill: PP.cream, weight: 500 });
+    tw(e, { s: 1, o: 1 }, m('fundamentals') + .1, .4, out);
+    const ch3 = ppStudent(s3, { x: 150, y: 1560, s: .4, pose: 'cheer', expr: 'happy' });
+    ppBreathe(ch3, .9);
+    ppRobot(s3, 760, 1560, .6, m('fundamentals') + .2);
+    ppFold(s3, D - .5);
+  }],
+
+  // 10 · Closing: the road walked once, and the two lines to end on
+  ['close', 'Closing', (m, D) => {
+    const p = panel(0);
+    let s = shot(p, 0, m('comment'), {});
+    ppGround(s);
+    ppUnfold(s, 0);
+    // a road across the frame; the student walks it, feet on the paper
+    const roadY = x => 1080 + 36 * Math.sin(x / 900 * Math.PI * 4), pts = [];
+    for (let i = -1; i <= 9; i++) pts.push([i * 112.5, roadY(i * 112.5)]);
+    ppRoad(G(s, {}), pts, 120, 0);
+    const walkT = m('comment') - m('howlong');
+    const ch = ppStudent(s, { x: 150, y: roadY(150), s: .58, pose: 'walk', expr: 'smile' });
+    ppBreathe(ch, .7);
+    clockRun(t => {
+      const q = Math.min(1, t / walkT), xx = 150 + 600 * q, yy = roadY(xx);
+      put(ch.g, { x: xx, y: yy });
+    }, 0, { tail: true });
+    ppKey(s, 'ILANG LINGGO?', 450, 300, m('howlong') + .1, { size: 38 });
+    ppKey(s, 'WEEKS OR MONTHS', 450, 430, m('weeks') + .1, { size: 34, fill: PP.teal, ink: PP.cream });
+    ppKey(s, 'WAG IKUMBARA', 690, 540, m('compare') + .1, { size: 24, fill: PP.red, ink: PP.cream });
+    // earlier objects appear along the path
+    [[m('weeks'), 'PY', 180, 960], [m('weeks') + .8, '1+2=', 720, 960], [m('compare'), '{ }', 300, 1120], [m('start'), '==', 620, 1120]].forEach(([t, str, x, y]) => {
+      const e = G(s, { x, y, o: 0, s: .5 });
+      ppPaper(e, ppEll(0, 0, 40, 40), PP.cream, { edge: PP.edgeDeep, sh: .1, grain: .3 });
+      ppInk(e, str, 0, 10, { size: 22, fill: PP.teal });
+      tw(e, { o: 1, s: 1 }, t, .3, back);
+    });
+    // the end of the road: turned to the viewer, then the two cards
+    const s2 = shot(p, m('comment'), undefined, {});
+    ppGround(s2);
+    const ch2 = ppStudent(s2, { x: 450, y: 1100, s: .68, pose: 'cheer', expr: 'happy' });
+    ppBreathe(ch2, 1);
+    const t1 = G(s2, { x: 450, y: 270, o: 0, s: .8 });
+    ppKey(t1, 'START SMALL.', 0, 0, .0, { size: 58, fill: PP.mustard });
+    show(t1, m('comment') + .4, .4, back);
+    const t2 = G(s2, { x: 450, y: 390, o: 0, s: .8 });
+    ppKey(t2, 'KEEP BUILDING.', 0, 0, .0, { size: 58, fill: PP.teal, ink: PP.cream });
+    show(t2, m('comment') + .7, .4, back);
+    const fol = ppInk(s2, 'Follow for more beginner programming tutorials.', 450, 1140, { size: 22, fill: PP.muted, weight: 500 });
+    put(fol, { o: 0 });
+    show(fol, m('luck') + .1, .4, lin);
+  }]
+].map(shortsBeat);
+
+musiclessStart();
+function musiclessStart() {
+  // No music for this first cut (the user's choice, so the pacing can be heard first). One line brings a track in:
+  // music('audio/bgm/ep1.mp3', undefined, +(new URLSearchParams(location.search).get('bgm') || .4), .05);
+  startShorts();
+}
+</script>
+</body>
+</html>
